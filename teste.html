@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Teste API</title></head>
+<body style="background:#111; color:#fff; padding: 20px; font-family: monospace;">
+    <h2>Teste de Resposta (Manus)</h2>
+    <button onclick="testar()" style="padding:10px; font-size:16px;">Testar Key</button>
+    <pre id="resultado" style="margin-top:20px; background:#222; padding:10px; white-space: pre-wrap;"></pre>
+
+    <script>
+        async function testar() {
+            const el = document.getElementById('resultado');
+            el.innerText = "Enviando...";
+            
+            // A Key que a gente quer testar
+            const key = "SLEEP-CFRT-HM43-XRMD"; 
+
+            try {
+                // Chama a Netlify Function
+                const response = await fetch('/.netlify/functions/validar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+                
+                // Pega a resposta em texto puro primeiro
+                const text = await response.text();
+                el.innerText = "Status HTTP: " + response.status + "\n\nResposta do Servidor:\n" + text;
+            } catch (err) {
+                el.innerText = "Erro na requisição: " + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
