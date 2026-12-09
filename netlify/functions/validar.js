@@ -6,7 +6,6 @@ exports.handler = async (event) => {
     try {
         const { key } = JSON.parse(event.body);
 
-        // Chama a API do Manus pelo servidor do Netlify
         const response = await fetch("https://sleepkeys-z9jhhbtw.manus.space/api/v1/keys/validate", {
             method: 'POST',
             headers: { "Content-Type": "application/json" },
@@ -14,16 +13,17 @@ exports.handler = async (event) => {
         });
 
         const data = await response.json();
+        console.log("RESPOSTA MANUS:", JSON.stringify(data));
 
-        // Retorna a resposta do Manus pro teu site
         return {
             statusCode: 200,
             body: JSON.stringify(data)
         };
     } catch (error) {
+        // Retorna a mensagem exata do erro pro site
         return {
             statusCode: 500,
-            body: JSON.stringify({ error: "Erro interno no servidor" })
+            body: JSON.stringify({ error: error.message, stack: error.stack })
         };
     }
 };
