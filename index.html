@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fe202554-f47f-49c0-bb38-cdb925b8cf08
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8 Ball Pool - Assistência</title>
+    <meta name="theme-color" content="#f2d500">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        /* --- TELA 1: TELA AMARELA --- */
+        #tela-inicial {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5vh 24px;
+            background-color: #F2D500;
+            z-index: 10;
+            transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+        }
+
+        #tela-inicial.escondida {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .background-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .header {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo-container {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            user-select: none;
+        }
+
+        .chat-icon-container {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .chat-icon-svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            height: 56px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+        }
+
+        /* Botão amarelo escuro para contraste sobre fundo amarelo */
+        .btn-yellow {
+            background-color: #D9BF00;
+            border: none;
+            color: #ffffff;
+        }
+
+        .card-property {
+            background-color: #f3f4f8;
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-info {
+            flex: 1;
+            padding-right: 8px;
+        }
+
+        /* Texto sobre card claro: amarelo escuro para ter contraste legível */
+        .card-title {
+            color: #D9BF00;
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #626c7e;
+            font-size: 16px;
+            line-height: 1.35;
+            font-weight: 400;
+        }
+
+        .illustration-svg {
+            width: 110px;
+            height: 76px;
+            flex-shrink: 0;
+        }
+
+        /* Botão do card: amarelo base (marca) */
+        .btn-card {
+            background-color: #F2D500;
+            color: #ffffff;
+            width: 100%;
+            height: 48px;
+            border-radius: 6px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- TELA 2: SELEÇÃO DE PERFIL --- */
+        #tela-perfis {
+            position: absolute;
+            top: 0;
+            left: 0;
+            min-height: 100vh;
+            width: 100%;
+            background-color: #ffffff;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 5;
+        }
+
+        #tela-perfis.ativa {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-voltar {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 32px;
+        }
+
+        .titulo-perfis {
+            color: #121417;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 36px;
+            max-width: 320px;
+            letter-spacing: -0.5px;
+        }
+
+        .lista-perfis {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .item-perfil {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 20px 0;
+            border-bottom: 1px solid #edf0f5;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.2s;
+        }
+
+        .item-perfil:active {
+            background-color: #f8f9fa;
+        }
+
+        .perfil-conteudo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .perfil-icone-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .perfil-texto-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .perfil-nome {
+            color: #1c1e22;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .perfil-subtexto {
+            color: #687588;
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 400;
+            max-width: 280px;
+        }
+
+        .seta-direita {
+            width: 20px;
+            height: 20px;
+            color: #8a94a6;
+            flex-shrink: 0;
+        }
+
+        /* --- TELA 3: GOVERNO --- */
+        #tela-governo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #ffffff;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        #tela-governo.ativa {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .gov-top-bar {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 56px;
+            padding: 0 16px;
+            position: relative;
+        }
+
+        .btn-action-back {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gov-bar-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #111111;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .gov-container {
+            padding: 24px 24px 12px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gov-header-title {
+            color: #111111;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .gov-header-subtitle {
+            color: #666666;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.4;
+            margin-bottom: 32px;
+        }
+
+        .gov-form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 24px;
+        }
+
+        .gov-label {
+            color: #111111;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .gov-input-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .gov-input {
+            width: 100%;
+            height: 52px;
+            background-color: #f3f4f6;
+            border: none;
+            border-radius: 4px;
+            padding: 0 16px;
+            font-size: 16px;
+            color: #111111;
+            outline: none;
+            transition: background-color 0.2s;
+        }
+
+        .gov-input:focus {
+            background-color: #eaecef;
+        }
+
+        .gov-input-wrapper .gov-input {
+            padding-right: 50px;
+        }
+
+        .btn-toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+        }
+
+        .gov-footer-box {
+            padding: 24px;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Submit: amarelo base da marca */
+        .btn-gov-submit {
+            width: 100%;
+            max-width: 440px;
+            height: 52px;
+            background-color: #F2D500;
+            border: none;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-gov-submit:hover {
+            background-color: #D9BF00;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="tela-inicial">
+        <svg class="background-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <rect width="100" height="100" fill="#F2D500" />
+            <path d="M 100,0 L 55,12 Q 48,15 52,22 L 100,85 Z" fill="#f0f0f0" />
+        </svg>
+
+        <div class="header">
+            <div class="logo-container">
+                <img src="https://i.imgur.com/lShfaRT.png" alt="Logo">
+            </div>
+
+            <div class="chat-icon-container">
+                <svg class="chat-icon-svg" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="3" width="20" height="15" rx="3" fill="white"/>
+                    <path d="M 18,17 L 18,22 L 13,17 Z" fill="white"/>
+                    <line x1="6" y1="7" x2="18" y2="7" stroke="#9aa4b2" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="6" y1="11" x2="13" y2="11" stroke="#9aa4b2" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <button class="btn btn-outline" id="btn-acessar">Acessar sua conta</button>
+            <button class="btn btn-yellow">Quero ser cliente</button>
+
+            <div class="card-property">
+                <div class="card-top-row">
+                    <div class="card-info">
+                        <h2 class="card-title">Meu imóvel</h2>
+                        <p class="card-description">Financie e acompanhe sua obra aqui.</p>
+                    </div>
+
+                    <svg class="illustration-svg" viewBox="0 0 110 80">
+                        <rect x="52" y="24" width="42" height="52" fill="#a499f8" rx="1" />
+                        <path d="M 46,26 L 98,6 L 100,11 L 48,31 Z" fill="#ff7b63" />
+                        <path d="M 64,76 L 64,50 Q 64,46 68,46 L 86,46 Q 90,46 90,50 L 90,76 Z" fill="#FFCC00" />
+                        <circle cx="77" cy="24" r="5" fill="#FCFC30" />
+                        <rect x="12" y="38" width="48" height="38" fill="#8475e6" rx="1" />
+                        <path d="M 8,41 L 62,19 L 65,24 L 11,46 Z" fill="#ff7b63" />
+                        <path d="M 44,76 L 44,54 A 2 2 0 0 1 46,52 L 56,52 A 2 2 0 0 1 58,54 L 58,76 Z" fill="#FFCC00" />
+                        <rect x="22" y="52" width="10" height="15" fill="#FFCC00" rx="1" />
+                    </svg>
+                </div>
+
+                <button class="btn-card">Simule aqui</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tela-perfis">
+        <button class="btn-voltar" id="btn-voltar-home" aria-label="Voltar para Home">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#FCFC30">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+        </button>
+
+        <h1 class="titulo-perfis">Qual o tipo de perfil quer acessar?</h1>
+
+        <div class="lista-perfis">
+
+            <button class="item-perfil" data-perfil="pessoa-fisica">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Pessoa Física</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="bb-cash">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5zM12 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-3 5.5A2.5 2.5 0 0 0 11.5 16h1a2.5 2.5 0 0 0 2.5-2.5V13h-6v.5z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">BB Cash</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="pessoa-juridica">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Pessoa Jurídica</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="private">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Private</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="produtor-rural">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M19 13v-2c-1.54.02-3.08-.75-4-2.12-.92 1.37-2.46 2.14-4 2.12v2c1.93-.02 3.5-1.46 4-3.32.5 1.86 2.07 3.3 4 3.32zM23 15H1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h22c.55 0 1-.45 1-1v-3c0-.55-.45-1-.1-.1z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Produtor Rural</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="governo" id="perfil-governo-btn">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Governo</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="conta-internacional">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Conta Internacional</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <button class="item-perfil" data-perfil="nao-correntista">
+                <div class="perfil-conteudo">
+                    <div class="perfil-icone-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFCC00">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z"/>
+                        </svg>
+                    </div>
+
+                    <div class="perfil-texto-box">
+                        <span class="perfil-nome">Não correntista</span>
+                        <span class="perfil-subtexto">Para aproveitar os produtos ou serviços mesmo sem conta-corrente.</span>
+                    </div>
+                </div>
+
+                <svg class="seta-direita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+        </div>
+    </div>
+
+    <div id="tela-governo">
+        <div>
+            <div class="gov-top-bar">
+                <button class="btn-action-back" id="btn-voltar-perfis" aria-label="Voltar para perfis">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+
+                <div class="gov-bar-title">Acessar conta</div>
+            </div>
+
+            <div class="gov-container">
+                <h1 class="gov-header-title">Governo</h1>
+                <p class="gov-header-subtitle">Informe os dados para acessar sua conta.</p>
+
+                <div class="gov-form-group">
+                    <label class="gov-label" for="chave-j">Chave J</label>
+
+                    <div class="gov-input-wrapper">
+                        <input type="text" id="chave-j" class="gov-input" autocomplete="off" placeholder="">
+                    </div>
+                </div>
+
+                <div class="gov-form-group">
+                    <label class="gov-label" for="senha-gov">Senha alfanumérica de 8 dígitos.</label>
+
+                    <div class="gov-input-wrapper">
+                        <input type="password" id="senha-gov" class="gov-input" maxlength="8">
+
+                        <button type="button" class="btn-toggle-password" id="toggle-senha" aria-label="Mostrar ou ocultar senha">
+                            <svg id="icone-olho" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gov-footer-box">
+            <button class="btn-gov-submit" id="btn-entrar-gov">Acessar conta</button>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registrado!', reg))
+                    .catch(err => console.error('Erro no SW', err));
+            });
+        }
+
+        const CHAVE_VALIDA = "sleep";
+        const SENHA_VALIDA = "cheats";
+
+        const telaInicial = document.getElementById('tela-inicial');
+        const telaPerfis = document.getElementById('tela-perfis');
+        const telaGoverno = document.getElementById('tela-governo');
+
+        const btnAcessar = document.getElementById('btn-acessar');
+        const btnVoltarHome = document.getElementById('btn-voltar-home');
+        const btnGovernoPerfil = document.getElementById('perfil-governo-btn');
+        const btnVoltarPerfis = document.getElementById('btn-voltar-perfis');
+
+        const inputSenhaGov = document.getElementById('senha-gov');
+        const btnToggleSenha = document.getElementById('toggle-senha');
+        const iconeOlho = document.getElementById('icone-olho');
+        const btnEntrarGov = document.getElementById('btn-entrar-gov');
+        const inputChaveJ = document.getElementById('chave-j');
+
+        // Remove o maxlength para permitir senhas maiores que 8
+        inputSenhaGov.removeAttribute('maxlength');
+        inputChaveJ.value = "";
+        inputChaveJ.readOnly = false;
+
+        btnAcessar.addEventListener('click', () => {
+            telaInicial.classList.add('escondida');
+            telaPerfis.classList.add('ativa');
+            window.scrollTo({ top: 0 });
+        });
+
+        btnVoltarHome.addEventListener('click', () => {
+            telaPerfis.classList.remove('ativa');
+            telaInicial.classList.remove('escondida');
+        });
+
+        btnGovernoPerfil.addEventListener('click', () => {
+            telaPerfis.classList.remove('ativa');
+            telaGoverno.classList.add('ativa');
+            window.scrollTo({ top: 0 });
+        });
+
+        btnVoltarPerfis.addEventListener('click', () => {
+            telaGoverno.classList.remove('ativa');
+            telaPerfis.classList.add('ativa');
+        });
+
+        btnToggleSenha.addEventListener('click', () => {
+            if (inputSenhaGov.type === 'password') {
+                inputSenhaGov.type = 'text';
+
+                iconeOlho.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                `;
+            } else {
+                inputSenhaGov.type = 'password';
+
+                iconeOlho.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                `;
+            }
+        });
+
+        btnEntrarGov.addEventListener('click', () => {
+            const chave = inputChaveJ.value.trim();
+            const senha = inputSenhaGov.value.trim();
+
+            if (!chave) {
+                alert("Digite a Chave J.");
+                return;
+            }
+
+            if (!senha) {
+                alert("Digite a senha.");
+                return;
+            }
+          
+            if (chave === CHAVE_VALIDA && senha === SENHA_VALIDA) {
+                
+                localStorage.setItem('zsensi_key', chave);
+
+                window.location.href = "desgraça66x.html";
+            } else {
+                alert("Chave J ou senha inválidos. Verifique e tente novamente.");
+            }
+        });
+    </script>
+
+</body>
+</html>
